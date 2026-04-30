@@ -1,0 +1,20 @@
+{
+  "name": "codecrafthub",
+  "version": "1.0.0",
+  "description": "A simple Express REST API for managing courses stored in a JSON file",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "keywords": [
+    "express",
+    "api",
+    "courses"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
