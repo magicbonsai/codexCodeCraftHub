@@ -6,7 +6,7 @@ const fs = require('fs').promises;
 const path = require('path');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 5001;
 
 // Path to the JSON file used as storage
 const DATA_FILE = path.resolve(__dirname, 'courses.json');
@@ -15,6 +15,19 @@ const DATA_FILE = path.resolve(__dirname, 'courses.json');
 const VALID_STATUSES = ['Not Started', 'In Progress', 'Completed'];
 
 // Middleware to parse JSON bodies
+app.use((req, res, next) => {
+  // Allow the frontend to call the API from Live Server or other local origins.
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 app.use(express.json());
 
 // --- Helper functions ---
@@ -179,14 +192,15 @@ app.get('/api/courses/:id', async (req, res) => {
 });
 
 // Update a course
-// PUT /api/courses
-// Expected body: { id, name, description, target_date, status }
-app.put('/api/courses', async (req, res) => {
+// PUT /api/courses/:id
+// Expected body: { name, description, target_date, status }
+app.put('/api/courses/:id', async (req, res) => {
   try {
-    const { id, name, description, target_date, status } = req.body;
+    const id = Number(req.params.id);
+    const { name, description, target_date, status } = req.body;
 
     const errors = [];
-    if (id === undefined) errors.push('id is required');
+    if (Number.isNaN(id)) errors.push('valid id is required');
     if (!name) errors.push('name is required');
     if (!description) errors.push('description is required');
     if (!target_date) errors.push('target_date is required');
@@ -197,12 +211,12 @@ app.put('/api/courses', async (req, res) => {
     if (errors.length) return res.status(400).json({ errors });
 
     const courses = await readCourses();
-    const idx = courses.findIndex(c => c.id === Number(id));
+    const idx = courses.findIndex(c => c.id === id);
     if (idx === -1) return errorResponse(res, 404, 'Course not found');
 
     // Preserve created_at; update other fields
     const created_at = courses[idx].created_at;
-    courses[idx] = { id: Number(id), name, description, target_date, status, created_at };
+    courses[idx] = { id, name, description, target_date, status, created_at };
 
     await writeCourses(courses);
     return res.json(courses[idx]);
@@ -213,15 +227,14 @@ app.put('/api/courses', async (req, res) => {
 });
 
 // Delete a course
-// DELETE /api/courses
-// Expected body: { id }
-app.delete('/api/courses', async (req, res) => {
+// DELETE /api/courses/:id
+app.delete('/api/courses/:id', async (req, res) => {
   try {
-    const { id } = req.body;
-    if (id === undefined) return errorResponse(res, 400, 'id is required');
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) return errorResponse(res, 400, 'Invalid id');
 
     const courses = await readCourses();
-    const index = courses.findIndex(c => c.id === Number(id));
+    const index = courses.findIndex(c => c.id === id);
     if (index === -1) return errorResponse(res, 404, 'Course not found');
 
     courses.splice(index, 1);

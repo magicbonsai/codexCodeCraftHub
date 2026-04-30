@@ -1,100 +1,147 @@
-# Code Craft Hub - Course Management API
+# CodeCraftHub
 
-A simple Express REST API for managing courses stored in a JSON file.
+CodeCraftHub is a small course-tracking app with:
 
-## Description
+- an Express REST API in `app.js`
+- a static frontend in `index.html`
+- JSON file storage in `courses.json`
 
-This project provides a RESTful API built with Node.js and Express that allows you to create, read, update, and delete (CRUD) courses. Course data is persisted in a JSON file (`courses.json`) for easy storage and retrieval.
+The API defaults to `http://localhost:5001`, and the frontend is currently configured to call that API directly.
+
+## Features
+
+- Create, view, update, and delete courses
+- Track course status as `Not Started`, `In Progress`, or `Completed`
+- Store data locally in `courses.json`
+- View course statistics by status
+- Use a simple browser-based UI from `index.html`
+- Allow frontend requests from Live Server and other local origins
+
+## Project Structure
+
+```text
+.
+├── app.js
+├── courses.json
+├── index.html
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+## Requirements
+
+- Node.js
+- npm
+- Python 3 if you want to use `npm run serve`
 
 ## Installation
-
-1. Clone or download this repository
-2. Navigate to the project directory
-3. Install dependencies:
 
 ```bash
 npm install
 ```
 
-## Usage
+## Scripts
 
-### Starting the Server
+```bash
+npm start
+npm run dev
+npm run serve
+```
 
-Run the following command to start the API server:
+- `npm start` starts the Express API on port `5001`
+- `npm run dev` also starts the API on port `5001`
+- `npm run serve` starts a static file server on port `5001`
+
+## Running The App
+
+### API
+
+Start the backend:
 
 ```bash
 npm start
 ```
 
-The server will be available at `http://localhost:5000` by default.
+The API will be available at:
 
-If port `5000` is already in use, start the app on a different port:
-
-```bash
-PORT=5001 npm start
+```text
+http://localhost:5001
 ```
+
+### Frontend
+
+The frontend lives in `index.html` and is configured to use:
+
+```text
+http://localhost:5001/api/courses
+```
+
+Because both the API and the current `serve` script use port `5001`, they cannot be run on that port at the same time. With the repo in its current state, the simplest way to use the UI is:
+
+1. Start the API with `npm start`
+2. Open `index.html` in a browser
+
+If you use `npm run serve`, it will also try to bind to `5001`.
+
+### Using Live Server
+
+This project works with the VS Code Live Server extension.
+
+1. Start the API with `npm start`
+2. Open `index.html` with Live Server
+3. Use the app in the browser
+
+The frontend will still call:
+
+```text
+http://localhost:5001/api/courses
+```
+
+The Express API now includes CORS headers for local development, so requests from Live Server origins such as `http://127.0.0.1:5500` or `http://localhost:5500` are allowed.
 
 ## API Endpoints
 
 All routes are prefixed with `/api/courses`.
 
-### GET /api/courses
-Retrieve all courses
+### `GET /api/courses`
 
-**Response:**
-```json
-[
-  {
-    "id": 1,
-    "name": "Node.js Fundamentals",
-    "description": "Complete the introductory Node.js course",
-    "target_date": "2026-05-15",
-    "status": "In Progress"
-  }
-]
-```
+Returns all courses.
 
-**Example curl:**
+Example:
+
 ```bash
-curl http://localhost:5000/api/courses
+curl http://localhost:5001/api/courses
 ```
 
-### GET /api/courses/stats
-Retrieve aggregate statistics for all courses
+### `GET /api/courses/stats`
 
-**Response:**
-```json
-{
-  "total_courses": 3,
-  "by_status": {
-    "Not Started": 1,
-    "In Progress": 1,
-    "Completed": 1
-  }
-}
-```
+Returns course counts by status.
 
-**Example curl:**
+Example:
+
 ```bash
-curl http://localhost:5000/api/courses/stats
+curl http://localhost:5001/api/courses/stats
 ```
 
-### POST /api/courses
-Create a new course
+### `GET /api/courses/:id`
 
-**Request Body:**
-```json
-{
-  "name": "New Course Title",
-  "description": "Short summary of the course",
-  "target_date": "2026-06-01",
-  "status": "Not Started"
-}
-```
+Returns one course by numeric ID.
 
-**Example curl:**
+Example:
+
 ```bash
-curl -X POST http://localhost:5000/api/courses \
+curl http://localhost:5001/api/courses/1
+```
+
+### `POST /api/courses`
+
+Creates a new course.
+
+Example:
+
+```bash
+curl -X POST http://localhost:5001/api/courses \
   -H "Content-Type: application/json" \
   -d '{
     "name": "New Course Title",
@@ -104,31 +151,14 @@ curl -X POST http://localhost:5000/api/courses \
   }'
 ```
 
-### GET /api/courses/:id
-Retrieve a specific course by ID
+### `PUT /api/courses`
 
-**Example curl:**
+Updates an existing course.
+
+Example:
+
 ```bash
-curl http://localhost:5000/api/courses/1
-```
-
-### PUT /api/courses
-Update a course by ID
-
-**Request Body:**
-```json
-{
-  "id": 1,
-  "name": "Updated Course Title",
-  "description": "Updated summary of the course",
-  "target_date": "2026-06-15",
-  "status": "Completed"
-}
-```
-
-**Example curl:**
-```bash
-curl -X PUT http://localhost:5000/api/courses \
+curl -X PUT http://localhost:5001/api/courses \
   -H "Content-Type: application/json" \
   -d '{
     "id": 1,
@@ -139,46 +169,45 @@ curl -X PUT http://localhost:5000/api/courses \
   }'
 ```
 
-### DELETE /api/courses
-Delete a course by ID
+### `DELETE /api/courses`
 
-**Request Body:**
-```json
-{
-  "id": 1
-}
-```
+Deletes a course by ID.
 
-**Example curl:**
+Example:
+
 ```bash
-curl -X DELETE http://localhost:5000/api/courses \
+curl -X DELETE http://localhost:5001/api/courses \
   -H "Content-Type: application/json" \
   -d '{
     "id": 1
   }'
 ```
 
-## Valid Course Statuses
+## Request Validation
 
-- `Not Started`
-- `In Progress`
-- `Completed`
+For create and update requests:
 
-## Project Structure
+- `name` is required
+- `description` is required
+- `target_date` is required and must be in `YYYY-MM-DD` format
+- `status` is required and must be one of:
+  - `Not Started`
+  - `In Progress`
+  - `Completed`
 
-```
-.
-├── app.js           # Main Express application
-├── courses.json     # Course data storage (auto-created)
-├── package.json     # Project dependencies and configuration
-└── README.md        # This file
-```
+## Data Notes
 
-## Technologies
+- `courses.json` is created automatically if it does not exist
+- new courses receive an auto-incremented `id`
+- new courses also receive a `created_at` timestamp
+- the API responds to CORS preflight `OPTIONS` requests for browser-based local development
 
-- **Node.js** - JavaScript runtime
-- **Express** - Web framework
-- **JSON** - Data storage format
+## Tech Stack
+
+- Node.js
+- Express
+- HTML, CSS, and vanilla JavaScript
+- JSON file storage
 
 ## License
 

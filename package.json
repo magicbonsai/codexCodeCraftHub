@@ -1,11 +1,12 @@
 {
   "name": "codecrafthub",
   "version": "1.0.0",
-  "description": "A simple Express REST API for managing courses stored in a JSON file",
+  "description": "Course management app with an Express API and static frontend",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "node app.js"
+    "dev": "PORT=5001 node app.js",
+    "serve": "python3 -m http.server 5001"
   },
   "keywords": [
     "express",
